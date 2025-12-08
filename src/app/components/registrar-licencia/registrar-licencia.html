@@ -1,0 +1,153 @@
+<div class="container">
+  <div class="form-header">
+    <h2>Registrar Nueva Licencia</h2>
+    <p class="subtitle">Completa todos los campos para registrar una licencia en blockchain</p>
+  </div>
+
+  @if (!web3Service.isConnected() || !web3Service.isCorrectNetwork()) {
+  <div class="warning-box">
+    <p>⚠️ Debes estar conectado a MetaMask y en la red Sepolia para registrar licencias</p>
+  </div>
+  } @else {
+  <form class="licencia-form">
+    <!-- Información Personal -->
+    <div class="form-section">
+      <h3>👤 Información Personal</h3>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label for="nombreCompleto">Nombre Completo *</label>
+          <input type="text" id="nombreCompleto" class="form-input" placeholder="Ej: Juan Pérez García"
+            [value]="formulario().nombreCompleto"
+            (input)="actualizarCampo('nombreCompleto', $any($event.target).value)" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="curp">CURP *</label>
+          <input type="text" id="curp" class="form-input" placeholder="18 caracteres" maxlength="18"
+            [value]="formulario().curp" (input)="actualizarCampo('curp', $any($event.target).value.toUpperCase())" />
+          <small class="input-helper">{{ formulario().curp.length }}/18 caracteres</small>
+        </div>
+
+        <div class="form-group">
+          <label for="fechaNacimiento">Fecha de Nacimiento *</label>
+          <input type="date" id="fechaNacimiento" class="form-input" [value]="formulario().fechaNacimiento"
+            (input)="actualizarCampo('fechaNacimiento', $any($event.target).value)" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="sexo">Sexo *</label>
+          <select id="sexo" class="form-input" [value]="formulario().sexo"
+            (change)="actualizarCampo('sexo', $any($event.target).value)">
+            <option value="M">Masculino</option>
+            <option value="F">Femenino</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="grupoSanguineo">Grupo Sanguíneo *</label>
+          <select id="grupoSanguineo" class="form-input" [value]="formulario().grupoSanguineo"
+            (change)="actualizarCampo('grupoSanguineo', $any($event.target).value)">
+            @for (grupo of gruposSanguineos; track grupo) {
+            <option [value]="grupo">{{ grupo }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [checked]="formulario().donadorOrganos"
+              (change)="actualizarCampo('donadorOrganos', $any($event.target).checked)" />
+            <span>¿Donador de Órganos?</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Información de la Licencia -->
+    <div class="form-section">
+      <h3>🚗 Información de la Licencia</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="identificadorConductor">Identificador del Conductor *</label>
+          <input type="text" id="identificadorConductor" class="form-input" placeholder="Ej: VER123456789"
+            [value]="formulario().identificadorConductor"
+            (input)="actualizarCampo('identificadorConductor', $any($event.target).value.toUpperCase())" />
+        </div>
+
+        <div class="form-group">
+          <label for="antiguedad">Antigüedad (Fecha) *</label>
+          <input type="date" id="antiguedad" class="form-input" [value]="formulario().antiguedad"
+            (input)="actualizarCampo('antiguedad', $any($event.target).value)" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fechaEmision">Fecha de Emisión *</label>
+          <input type="date" id="fechaEmision" class="form-input" [value]="formulario().fechaEmision"
+            (input)="actualizarCampo('fechaEmision', $any($event.target).value); calcularFechaExpiracion()" />
+        </div>
+
+        <div class="form-group">
+          <label for="fechaExpiracion">Fecha de Expiración *</label>
+          <input type="date" id="fechaExpiracion" class="form-input" [value]="formulario().fechaExpiracion"
+            (input)="actualizarCampo('fechaExpiracion', $any($event.target).value)" />
+          <small class="input-helper">Se calcula automáticamente (+4 años)</small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label for="lugar">Lugar de Emisión *</label>
+          <input type="text" id="lugar" class="form-input" placeholder="Ej: Veracruz, Ver." [value]="formulario().lugar"
+            (input)="actualizarCampo('lugar', $any($event.target).value)" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Mensajes -->
+    @if (errorRegistro()) {
+    <div class="error-message">
+      ❌ {{ errorRegistro() }}
+    </div>
+    }
+
+    @if (exitoRegistro()) {
+    <div class="success-message">
+      ✅ {{ mensajeExito() }}
+      <p class="tx-info">La transacción se procesó correctamente en la blockchain</p>
+    </div>
+    }
+
+    <!-- Botones -->
+    <div class="button-group">
+      <button type="button" class="btn-primary" (click)="registrarLicencia()" [disabled]="registrando()">
+        @if (registrando()) {
+        <span class="spinner"></span> Registrando en Blockchain...
+        } @else {
+        💾 Registrar Licencia
+        }
+      </button>
+
+      <button type="button" class="btn-secondary" (click)="limpiarFormulario()" [disabled]="registrando()">
+        🗑️ Limpiar Formulario
+      </button>
+    </div>
+
+    <div class="info-box">
+      <p><strong>ℹ️ Nota:</strong> El registro de la licencia requiere una transacción en blockchain.</p>
+      <p>• MetaMask te pedirá confirmar la transacción</p>
+      <p>• Necesitarás tener ETH de prueba en Sepolia</p>
+      <p>• Solo el propietario del contrato puede registrar licencias</p>
+    </div>
+  </form>
+  }
+</div>

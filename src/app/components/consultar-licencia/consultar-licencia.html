@@ -1,0 +1,156 @@
+<div class="container">
+  <header class="header">
+    <h1>Licencias Vehiculares Veracruz</h1>
+    <p class="subtitle">Consulta de licencias en blockchain (Red Sepolia)</p>
+  </header>
+
+  <!-- Sección de conexión de Wallet -->
+  <div class="wallet-section">
+    @if (!web3Service.isConnected()) {
+    <button class="btn-connect" (click)="conectarWallet()">
+      🔗 Conectar MetaMask
+    </button>
+    <p class="info-text">Necesitas conectar tu wallet para consultar licencias</p>
+    } @else {
+    <div class="wallet-info">
+      <div class="wallet-connected">
+        <span class="status-dot"></span>
+        <span>Conectado: {{ formatearDireccion(web3Service.account()!) }}</span>
+      </div>
+
+      @if (!web3Service.isCorrectNetwork()) {
+      <div class="network-warning">
+        <p>⚠️ Red incorrecta. Debes estar en Sepolia.</p>
+        <button class="btn-secondary" (click)="cambiarASepolia()">
+          Cambiar a Sepolia
+        </button>
+      </div>
+      } @else {
+      <div class="network-ok">
+        ✅ Red Sepolia conectada
+      </div>
+      }
+    </div>
+    }
+  </div>
+
+  <!-- Formulario de búsqueda -->
+  @if (web3Service.isConnected() && web3Service.isCorrectNetwork()) {
+  <div class="search-section">
+    <h2>Consultar Licencia</h2>
+
+    <div class="form-group">
+      <label for="curp">CURP (18 caracteres)</label>
+      <input type="text" id="curp" class="input-curp" placeholder="Ej: AAAA000000HDFBBB00" maxlength="18"
+        [value]="curpBusqueda()" (input)="curpBusqueda.set($any($event.target).value.toUpperCase())"
+        (keyup.enter)="buscarLicencia()" />
+      <small class="input-helper">{{ curpBusqueda().length }}/18 caracteres</small>
+    </div>
+
+    @if (errorBusqueda()) {
+    <div class="error-message">
+      ❌ {{ errorBusqueda() }}
+    </div>
+    }
+
+    <div class="button-group">
+      <button class="btn-primary" (click)="buscarLicencia()" [disabled]="buscando()">
+        @if (buscando()) {
+        <span class="spinner"></span> Buscando...
+        } @else {
+        🔍 Buscar Licencia
+        }
+      </button>
+
+      @if (curpBusqueda() || licenciaEncontrada()) {
+      <button class="btn-secondary" (click)="limpiarBusqueda()">
+        🗑️ Limpiar
+      </button>
+      }
+    </div>
+  </div>
+
+  <!-- Resultado de la búsqueda -->
+  @if (licenciaEncontrada()) {
+  <div class="result-section">
+    <h2>✅ Licencia Encontrada</h2>
+
+    <div class="licencia-card">
+      <div class="card-header">
+        <h3>{{ licenciaEncontrada()!.nombreCompleto }}</h3>
+      </div>
+
+      <div class="card-body">
+        <div class="info-row">
+          <span class="label">CURP:</span>
+          <span class="value">{{ licenciaEncontrada()!.curp }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Identificador:</span>
+          <span class="value">{{ licenciaEncontrada()!.identificadorConductor }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Fecha de Nacimiento:</span>
+          <span class="value">{{ licenciaEncontrada()!.fechaNacimiento }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Sexo:</span>
+          <span class="value">{{ licenciaEncontrada()!.sexo }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Grupo Sanguíneo:</span>
+          <span class="value">{{ licenciaEncontrada()!.grupoSanguineo }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Donador de Órganos:</span>
+          <span class="value">
+            {{ licenciaEncontrada()!.donadorOrganos ? '✅ Sí' : '❌ No' }}
+          </span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Fecha de Emisión:</span>
+          <span class="value">{{ licenciaEncontrada()!.fechaEmision }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Fecha de Expiración:</span>
+          <span class="value">{{ licenciaEncontrada()!.fechaExpiracion }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Antigüedad:</span>
+          <span class="value">{{ formatearFechaAntiguedad(licenciaEncontrada()!.antiguedad) }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="label">Lugar de Emisión:</span>
+          <span class="value">{{ licenciaEncontrada()!.lugar }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="blockchain-info">
+      <p>📜 Información verificada en blockchain (Red Sepolia)</p>
+      <p class="contract-address">
+        Contrato:
+        <a href="https://sepolia.etherscan.io/address/0x185f2ae32c2168c33f0ac2e9f5735d71ec1dc965" target="_blank">
+          0x185f2ae32c2168c33f0ac2e9f5735d71ec1dc965
+        </a>
+      </p>
+    </div>
+
+    <div class="actions-footer">
+      <button class="btn-pdf" (click)="descargarPDF()">
+        📄 Descargar PDF con QR
+      </button>
+    </div>
+  </div>
+  }
+  }
+</div>

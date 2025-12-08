@@ -1,0 +1,47 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <!-- Logo y título -->
+    <div class="navbar-brand">
+      <img src="logo-ssp.png" alt="Gobierno del Estado de Veracruz" class="navbar-banner">
+
+    </div>
+
+    <!-- Menú de navegación -->
+    <div class="navbar-menu">
+      <button class="nav-item" [class.active]="vistaActual() === 'consultar'" (click)="cambiarVista('consultar')">
+        🔍 Consultar
+      </button>
+      <button class="nav-item" [class.active]="vistaActual() === 'registrar'" (click)="cambiarVista('registrar')">
+        📝 Registrar
+      </button>
+      <button class="nav-item" [class.active]="vistaActual() === 'renovar'" (click)="cambiarVista('renovar')">
+        🔄 Renovar
+      </button>
+      <button class="nav-item" [class.active]="vistaActual() === 'historial'" (click)="cambiarVista('historial')">
+        📜 Historial
+      </button>
+    </div>
+
+    <!-- Wallet info -->
+    <div class="navbar-wallet">
+      @if (!web3Service.isConnected()) {
+      <button class="btn-wallet" (click)="conectarWallet()">
+        🔗 Conectar
+      </button>
+      } @else {
+      <div class="wallet-info">
+        @if (!web3Service.isCorrectNetwork()) {
+        <button class="btn-network-warning" (click)="cambiarASepolia()">
+          ⚠️ Cambiar a Sepolia
+        </button>
+        } @else {
+        <div class="wallet-badge">
+          <span class="status-dot"></span>
+          <span class="wallet-address">{{ formatearDireccion(web3Service.account()!) }}</span>
+        </div>
+        }
+      </div>
+      }
+    </div>
+  </div>
+</nav>

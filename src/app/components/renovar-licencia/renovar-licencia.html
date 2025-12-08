@@ -1,0 +1,118 @@
+<div class="container">
+    <div class="header">
+        <h1>Renovar Licencia</h1>
+        <p class="subtitle">Actualiza la vigencia y antigüedad de una licencia existente</p>
+    </div>
+
+    <!-- Wallet Connection -->
+    <div class="wallet-section" *ngIf="!web3Service.isConnected()">
+        <button class="btn-connect" (click)="conectarWallet()">
+            🦊 Conectar Wallet
+        </button>
+        <p class="info-text">Conecta tu wallet para renovar licencias</p>
+    </div>
+
+    <div class="wallet-info" *ngIf="web3Service.isConnected()">
+        <div class="network-warning" *ngIf="!web3Service.isCorrectNetwork()">
+            <p>⚠️ Red Incorrecta</p>
+            <span>Por favor cambia a la red Sepolia</span>
+        </div>
+        <div class="wallet-connected" *ngIf="web3Service.isCorrectNetwork()">
+            <span class="status-dot"></span>
+            <span>Conectado: {{ web3Service.account() }}</span>
+        </div>
+    </div>
+
+    <!-- Búsqueda -->
+    <div class="search-section" *ngIf="web3Service.isConnected() && web3Service.isCorrectNetwork()">
+        <h2>Buscar Licencia</h2>
+        <div class="form-group">
+            <label for="curpBusqueda">CURP del Conductor</label>
+            <input type="text" id="curpBusqueda" [ngModel]="curpBusqueda()" (ngModelChange)="curpBusqueda.set($event)"
+                class="input-curp" placeholder="Ingrese CURP (18 caracteres)" maxlength="18"
+                (keyup.enter)="buscarLicencia()">
+            <small class="input-helper">Presiona Enter para buscar</small>
+        </div>
+
+        <div class="error-message" *ngIf="errorBusqueda()">
+            {{ errorBusqueda() }}
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" (click)="buscarLicencia()" [disabled]="buscando() || !curpBusqueda()">
+                <span *ngIf="!buscando()">🔍 Buscar</span>
+                <div class="spinner" *ngIf="buscando()"></div>
+            </button>
+            <button class="btn-secondary" (click)="limpiarBusqueda()" [disabled]="buscando()">
+                Limpiar
+            </button>
+        </div>
+    </div>
+
+    <!-- Resultados y Formulario de Renovación -->
+    <div class="result-section" *ngIf="licenciaEncontrada()">
+        <h2>Licencia Encontrada</h2>
+
+        <div class="licencia-card">
+            <div class="card-header">
+                <h3>{{ licenciaEncontrada()?.nombreCompleto }}</h3>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <span class="label">CURP:</span>
+                    <span class="value">{{ licenciaEncontrada()?.curp }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">No. Licencia:</span>
+                    <span class="value">{{ licenciaEncontrada()?.identificadorConductor }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Vigencia Actual:</span>
+                    <span class="value">{{ licenciaEncontrada()?.fechaExpiracion }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Antigüedad Actual:</span>
+                    <span class="value">{{ formatearAntiguedad(licenciaEncontrada()!.antiguedad) }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="renewal-form">
+            <h3>Datos de Renovación</h3>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nuevaFechaExpiracion">Nueva Fecha de Expiración</label>
+                    <input type="date" id="nuevaFechaExpiracion" [ngModel]="nuevaFechaExpiracion()"
+                        (ngModelChange)="nuevaFechaExpiracion.set($event)" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="nuevaAntiguedad">Nueva Fecha de Antigüedad</label>
+                    <input type="date" id="nuevaAntiguedad" [ngModel]="nuevaAntiguedad()"
+                        (ngModelChange)="nuevaAntiguedad.set($event)" class="form-input">
+                </div>
+            </div>
+
+            <div class="error-message" *ngIf="errorRenovacion()">
+                {{ errorRenovacion() }}
+            </div>
+
+            <button class="btn-primary btn-renovar" (click)="renovar()" [disabled]="renovando()">
+                <span *ngIf="!renovando()">🔄 Renovar Licencia</span>
+                <div class="spinner" *ngIf="renovando()"></div>
+                <span *ngIf="renovando()"> Procesando...</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mensaje de Éxito -->
+    <div class="success-section" *ngIf="exitoRenovacion()">
+        <div class="success-card">
+            <div class="success-icon">✅</div>
+            <h2>¡Renovación Exitosa!</h2>
+            <p>La licencia ha sido renovada correctamente en el blockchain.</p>
+            <button class="btn-primary" (click)="limpiarBusqueda()">Nueva Búsqueda</button>
+        </div>
+    </div>
+</div>

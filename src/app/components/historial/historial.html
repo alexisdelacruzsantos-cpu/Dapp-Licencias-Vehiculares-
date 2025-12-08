@@ -1,0 +1,145 @@
+<div class="container">
+  <div class="header">
+    <h2>Historial de Transacciones</h2>
+    <p class="subtitle">Eventos registrados en el blockchain</p>
+  </div>
+
+  @if (!web3Service.isConnected() || !web3Service.isCorrectNetwork()) {
+  <div class="warning-box">
+    <p>⚠️ Debes estar conectado a MetaMask y en la red Sepolia para ver el historial</p>
+  </div>
+  } @else {
+  <div class="historial-section">
+    <!-- Controles -->
+    <div class="controls">
+      <div class="filters">
+        <button class="filter-btn" [class.active]="filtroTipo() === 'todos'" (click)="cambiarFiltro('todos')">
+          📋 Todos
+        </button>
+        <button class="filter-btn" [class.active]="filtroTipo() === 'registros'" (click)="cambiarFiltro('registros')">
+          ✍️ Registros
+        </button>
+        <button class="filter-btn" [class.active]="filtroTipo() === 'renovaciones'"
+          (click)="cambiarFiltro('renovaciones')">
+          🔄 Renovaciones
+        </button>
+      </div>
+
+      <button class="btn-reload" (click)="cargarHistorial()" [disabled]="cargando()">
+        @if (cargando()) {
+        <span class="spinner"></span>
+        } @else {
+        🔄
+        }
+        Actualizar
+      </button>
+    </div>
+
+    <!-- Mensajes -->
+    @if (error()) {
+    <div class="error-message">
+      ❌ {{ error() }}
+    </div>
+    }
+
+    @if (cargando()) {
+    <div class="loading-box">
+      <span class="spinner-large"></span>
+      <p>Cargando transacciones desde blockchain...</p>
+    </div>
+    }
+
+    <!-- Lista de eventos -->
+    @if (!cargando() && eventosFiltrados().length === 0) {
+    <div class="empty-box">
+      <p>📭 No se encontraron transacciones</p>
+      <small>Las transacciones aparecerán aquí cuando se registren o renueven licencias</small>
+    </div>
+    }
+
+    @if (!cargando() && eventosFiltrados().length > 0) {
+    <div class="eventos-list">
+      @for (evento of eventosFiltrados(); track evento.transactionHash) {
+      <div class="evento-card" [class.tipo-registro]="evento.tipo === 'Registro'"
+        [class.tipo-renovacion]="evento.tipo === 'Renovación'">
+        <!-- Header del evento -->
+        <div class="evento-header">
+          <div class="evento-tipo">
+            @if (evento.tipo === 'Registro') {
+            <span class="badge badge-registro">✍️ Registro</span>
+            } @else {
+            <span class="badge badge-renovacion">🔄 Renovación</span>
+            }
+          </div>
+          <div class="evento-fecha">
+            🕐 {{ evento.timestamp }}
+          </div>
+        </div>
+
+        <!-- Contenido del evento -->
+        <div class="evento-body">
+          <div class="info-row">
+            <span class="label">CURP:</span>
+            <span class="value">{{ evento.curp }}</span>
+          </div>
+
+          @if (evento.nombreCompleto) {
+          <div class="info-row">
+            <span class="label">Nombre:</span>
+            <span class="value">{{ evento.nombreCompleto }}</span>
+          </div>
+          }
+
+          @if (evento.fechaEmision) {
+          <div class="info-row">
+            <span class="label">Fecha Emisión:</span>
+            <span class="value">{{ evento.fechaEmision }}</span>
+          </div>
+          }
+
+          @if (evento.nuevaFechaExpiracion) {
+          <div class="info-row">
+            <span class="label">Nueva Expiración:</span>
+            <span class="value">{{ evento.nuevaFechaExpiracion }}</span>
+          </div>
+          }
+
+          @if (evento.nuevaAntiguedad) {
+          <div class="info-row">
+            <span class="label">Nueva Antigüedad:</span>
+            <span class="value">{{ formatearFechaAntiguedad(evento.nuevaAntiguedad) }}</span>
+          </div>
+          }
+
+          <div class="info-row">
+            <span class="label">Bloque:</span>
+            <span class="value">{{ evento.blockNumber }}</span>
+          </div>
+        </div>
+
+        <!-- Footer con hash de transacción -->
+        <div class="evento-footer">
+          <div class="tx-hash">
+            <span class="label">TX:</span>
+            <code class="hash">{{ formatearHash(evento.transactionHash) }}</code>
+          </div>
+          <div class="tx-actions">
+            <button class="btn-icon" (click)="copiarHash(evento.transactionHash)" title="Copiar hash completo">
+              📋
+            </button>
+            <button class="btn-icon" (click)="verEnEtherscan(evento.transactionHash)" title="Ver en Etherscan">
+              🔗
+            </button>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+
+    <div class="stats-box">
+      <p>📊 Mostrando {{ eventosFiltrados().length }} transacción(es)</p>
+    </div>
+    }
+  </div>
+  }
+</div>
