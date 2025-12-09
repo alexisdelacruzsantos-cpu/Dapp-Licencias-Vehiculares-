@@ -60,4 +60,4 @@ Este proyecto fue creado para el registro de licencias vehiculares en blockchain
 
 ---
 
-Desarrollado para el Estado de Veracruz
+Desarrollado para la materia de blockchain 
